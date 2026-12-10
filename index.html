@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>愛車ガチャ</title>
+<meta name="claude:search" content="世界中の実在する車、約1万7千車種から1台を引くガチャゲーム。エンジン始動ボタンを押すとタコメーターが吹け上がり、ガレージのシャッターが開いて車のカードが出てくる。10連はスタートシグナルからのローンチ演出。図鑑、実績、検索、愛車を登録して出るまでの回数を数えるマイカー機能がある。メーターパネル風の暗いデザイン。">
+<meta name="description" content="愛車ガチャ：世界中の実在する車、約1万7千車種から1台を引くガチャ。自分の愛車が出るまで回そう。データはWikipedia・Wikidata、写真はWikimedia Commonsより。">
+<meta property="og:title" content="愛車ガチャ">
+<meta property="og:description" content="世界の約1万7千車種から1台を引くガチャ。あなたの愛車は何回目で出る？">
+<meta name="theme-color" content="#0b0c10">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 20 L30 11" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="3.2" fill="currentColor"/></svg></span>
+    <div>
+      <h1>愛車ガチャ</h1>
+      <p class="tagline">世界の<span id="totalCount">—</span>車種から、愛車を引き当てろ</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnFast" aria-pressed="false" title="演出の長さ"><span class="ib-ico">⏩</span><span class="ib-txt" id="fastLabel">演出フル</span></button>
+    <button class="icon-btn" id="btnSound" aria-pressed="true" title="効果音"><span class="ib-ico" id="soundIco">🔊</span><span class="ib-txt" id="soundLabel">音あり</span></button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== ガチャ ===== -->
+  <section id="view-gacha" class="view active" aria-label="ガチャ">
+
+    <!-- メーターパネル -->
+    <div class="cluster" id="cluster">
+      <div class="shiftlights" id="shiftLights" aria-hidden="true">
+        <i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="y"></i><i class="y"></i><i class="y"></i><i class="r"></i><i class="r"></i><i class="r"></i>
+      </div>
+      <div class="cluster-row">
+        <div class="tacho" aria-hidden="true">
+          <svg viewBox="0 0 200 200" id="tachoSvg">
+            <defs>
+              <radialGradient id="tachoBg" cx="50%" cy="45%" r="60%"><stop offset="0%" stop-color="#1d2130"/><stop offset="100%" stop-color="#090a0f"/></radialGradient>
+            </defs>
+            <circle cx="100" cy="100" r="96" fill="url(#tachoBg)" stroke="#2c3144" stroke-width="2"/>
+            <g id="tachoTicks"></g>
+            <text x="100" y="146" text-anchor="middle" class="t-unit">×1000 r/min</text>
+            <g id="needle" style="transform-origin:100px 100px">
+              <path d="M100 100 L100 26" stroke="#ff3b1f" stroke-width="4" stroke-linecap="round"/>
+              <path d="M100 100 L100 116" stroke="#ff3b1f" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <circle cx="100" cy="100" r="9" fill="#151821" stroke="#3a4058" stroke-width="2"/>
+          </svg>
+          <div class="gear" id="gearInd">N</div>
+        </div>
+        <div class="lcd">
+          <div class="lcd-row"><span>ODO</span><b id="odo">000000</b><small>回</small></div>
+          <div class="lcd-row"><span>GARAGE</span><b id="statOwned">0</b><small>台</small></div>
+          <div class="lcd-row"><span>NEW率</span><b id="newRate">—</b><small></small></div>
+          <div class="lcd-row"><span>POINT</span><b id="statPts">0</b><small>pt</small></div>
+          <div class="lcd-msg" id="lcdMsg">READY</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mycar-strip" id="mycarStrip" hidden></div>
+
+    <!-- ステージ（ガレージ） -->
+    <div class="stage" id="stage">
+      <div class="garage" id="garage">
+        <div class="garage-frame">
+          <div class="garage-sign">GARAGE</div>
+          <div class="shutter" id="shutter"><span>エンジンをかけて、シャッターを開けよう</span></div>
+          <div class="beams" id="beams"><i></i><i></i></div>
+        </div>
+      </div>
+      <div class="startlights" id="startLights" hidden><i></i><i></i><i></i></div>
+      <div class="speedlines" id="speedLines" hidden></div>
+      <div class="result-single" id="resultSingle" hidden></div>
+      <div class="result-ten" id="resultTen" hidden></div>
+      <button class="skip" id="skipBtn" hidden>タップでスキップ</button>
+    </div>
+
+    <div class="pull-buttons">
+      <button class="start-btn" id="pull1" aria-label="1回まわす">
+        <span class="sb-ring"><span class="sb-core"><small>ENGINE</small><b>START</b><small>1回</small></span></span>
+      </button>
+      <button class="launch-btn" id="pull10" aria-label="10連まわす">
+        <span class="lb-flag" aria-hidden="true"></span>
+        <span class="lb-txt"><small>LAUNCH CONTROL</small><b>10連</b></span>
+      </button>
+    </div>
+
+    <!-- コース選択（絞り込み） -->
+    <div class="filters">
+      <p class="ft">絞り込み ― メーカーや国を選ぶと、その中からだけ出ます</p>
+      <div class="filter-row">
+        <label class="sel">
+          <span>メーカー</span>
+          <input id="makerInput" list="makerList" placeholder="すべてのメーカー" autocomplete="off">
+          <datalist id="makerList"></datalist>
+        </label>
+        <button class="chip-btn" id="makerClear" hidden>× 解除</button>
+      </div>
+      <div class="chips" id="countryChips" role="group" aria-label="国で絞る"></div>
+      <p class="pool-note" id="poolNote">対象：—車種</p>
+    </div>
+  </section>
+
+  <!-- ===== 図鑑 ===== -->
+  <section id="view-dex" class="view" aria-label="図鑑">
+    <div class="dex-head">
+      <div class="dex-progress">
+        <div class="bar"><i id="dexBar"></i></div>
+        <p><b id="dexOwned">0</b> / <span id="dexTotal">—</span> 車種（達成率 <b class="pct" id="dexPct">0</b>%）</p>
+      </div>
+      <div class="filter-row">
+        <label class="sel small"><span>並び</span>
+          <select id="dexSort">
+            <option value="recent">引いた順</option>
+            <option value="year">年式順</option>
+            <option value="maker">メーカー順</option>
+            <option value="count">かぶり数順</option>
+            <option value="ps">馬力順</option>
+          </select>
+        </label>
+        <label class="sel small"><span>メーカー</span>
+          <select id="dexMaker"><option value="">すべて</option></select>
+        </label>
+      </div>
+    </div>
+    <div class="mk-box" id="dexMakers" hidden></div>
+    <div class="grid" id="dexGrid"></div>
+    <p class="empty-note" id="dexEmpty">まだガレージは空っぽ。エンジンをかけてガチャを回そう！</p>
+  </section>
+
+  <!-- ===== 実績 ===== -->
+  <section id="view-achv" class="view" aria-label="実績">
+    <div class="achv-head">
+      <div class="achv-score"><b id="achvCount">0</b><span>/ <i id="achvTotal">0</i> 解除</span></div>
+      <div class="bar"><i id="achvBar"></i></div>
+    </div>
+    <div id="achvList"></div>
+  </section>
+
+  <!-- ===== 検索 ===== -->
+  <section id="view-search" class="view" aria-label="検索">
+    <div class="search-box">
+      <input id="searchInput" type="search" placeholder="車名・型式・愛称で検索（例：シビック、FD3S、ハチロク）" autocomplete="off">
+    </div>
+    <p class="search-note" id="searchNote">入っている全車種から探せます。まだ引いていない車は詳細が見えません。</p>
+    <div class="list" id="searchList"></div>
+  </section>
+
+  <!-- ===== マイカー ===== -->
+  <section id="view-mycar" class="view" aria-label="マイカー">
+    <div class="mycar-panel" id="mycarPanel"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="メニュー">
+  <button data-view="gacha" class="active"><span class="ti">◎</span>ガチャ</button>
+  <button data-view="dex"><span class="ti">▦</span>図鑑</button>
+  <button data-view="achv"><span class="ti">🏁</span>実績<i class="dot" id="achvDot" hidden></i></button>
+  <button data-view="search"><span class="ti">⌕</span>検索</button>
+  <button data-view="mycar"><span class="ti">♥</span>マイカー</button>
+</nav>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="close" id="modalClose" aria-label="閉じる">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="modal" id="dialog" hidden>
+  <div class="sheet small" role="dialog" aria-modal="true"><div id="dialogBody"></div></div>
+</div>
+<div class="achv-pop" id="achvPop" hidden></div>
+<div class="toast" id="toast" hidden></div>
+<div class="flash" id="flash"></div>
+
+<footer class="site-foot">
+  <p>車のデータは <a href="https://ja.wikipedia.org/" target="_blank" rel="noopener">Wikipedia</a>（CC BY-SA 4.0）と <a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>（CC0）をもとに作っています。写真は <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> のもので、撮影者とライセンスを各カードに表示しています。効果音：<a href="https://soundeffect-lab.info/" target="_blank" rel="noopener">効果音ラボ</a></p>
+  <p>載っていない車種の追加リクエストや、車の情報（自分の愛車のことなど）は<button class="foot-link" data-req="add">こちら</button>から送ってください。内容の間違いは、各カードの「情報を送る」から教えてください。</p>
+  <p class="build" id="buildInfo"></p>
+</footer>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
