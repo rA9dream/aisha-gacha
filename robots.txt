@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ra9dream.github.io/aisha-gacha/sitemap.xml
